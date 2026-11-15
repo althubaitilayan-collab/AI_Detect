@@ -5,7 +5,7 @@ A project report submitted to Qassim University in partial fulfillment of the re
 
 ## 👥 Team Members
 * **Yasmen Alateeq** (432205229)
-* **Layan Alotaibi** (432205247) - *Audio Model Lead*
+* **Layan Alotaibi** (432205247)
 * **Ruba Alhedaithi** (432205290)
 * **Maram Alharbi** (431201670)
 * **Jana Alharbi** (431201772)
