@@ -1,19 +1,14 @@
-# Audio Model Export (Member 3) - Tasks 13-18 Complete
+# 🎧 Audio Model Integration Guide (For Member 4)
 
-## Files
-- robust_audio_classifier_head.pth : Trained binary classification head weights.
-- Optimal Threshold : 0.8811 (use for Task 23 verdict logic)
+Hi! Here is exactly how to navigate the repository and integrate my trained audio model (`wav2vec 2.0`) into the FastAPI backend. All specifications below strictly follow our approved **Phase 1 Report (AI_Detect.pdf)**.
 
-## Backend Integration (Member 4)
-1. Load frozen backbone:
-   Wav2Vec2Model.from_pretrained('facebook/wav2vec2-base')
-   set requires_grad = False on all backbone params
-2. Build head (must match exactly):
-   Linear(768,256) -> BatchNorm1d(256) -> ReLU -> Dropout(0.5)
-   -> Linear(256,64) -> ReLU -> Dropout(0.3) -> Linear(64,1) -> Sigmoid
-   head.load_state_dict(torch.load('robust_audio_classifier_head.pth'))
-3. Preprocessing:
-   - Input MUST be 16 kHz raw audio waveform
-   - Use Wav2Vec2FeatureExtractor with padding=True
-   - Mean-pool backbone hidden states, then pass through head
-4. Verdict (Task 23): score >= 0.7 = Likely Fake, >= 0.5 = Suspicious, else Authentic
+## 📂 1. Locate Your Files
+All audio-related assets are isolated in the `member3_audio/` folder to prevent conflicts with other modalities.
+* **Trained Weights:** `member3_audio/robust_audio_classifier_head.pth` (~1 MB)
+* **Integration Code & Thresholds:** `member3_audio/README_Member4.md` (This file)
+* **Training Notebook:** `member3_audio/audio.ipynb` (Reference only; do not run in production)
+
+## ⚙️ 2. Install Dependencies
+Add these libraries to your FastAPI environment. They are required for raw waveform processing and inference:
+```bash
+pip install torch transformers librosa numpy
