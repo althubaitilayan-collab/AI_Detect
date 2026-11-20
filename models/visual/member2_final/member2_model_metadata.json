@@ -1,0 +1,40 @@
+{
+  "model": "efficientnet_b4",
+  "library": "timm",
+  "num_classes": 1,
+  "class_names": {
+    "0": "real",
+    "1": "fake"
+  },
+  "weights_file": "member2_efficientnet_b4_state_dict.pth",
+  "weights_sha256": "87082f98243d11739d8494138ba45d622cc34c06cf3664d65b5a5654495f19a2",
+  "input": "RGB uint8 image or RGB PIL.Image",
+  "preprocessing": "Resize to (380,380) bilinear; ToTensor() scales [0,1]; Normalize(mean,std)",
+  "input_size": [
+    3,
+    380,
+    380
+  ],
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "output": "One logit per frame; sigmoid -> P(fake)",
+  "binary_visual_threshold": 0.5,
+  "video_aggregation": "arithmetic mean of per-frame P(fake)",
+  "selection": "best validation video accuracy",
+  "checkpoint_epoch": 1,
+  "validation_video_accuracy": 0.8540540540540541,
+  "validation_video_auc": 0.9231764705882354,
+  "recorded_test_video_accuracy": 0.7625,
+  "recorded_test_frame_accuracy": 0.7048346055979644,
+  "evaluation_note": "Reported test split was reused across experiments; not an untouched external test.",
+  "face_crop_or_face_mix": "NO; use original full frames",
+  "gpu_required": false
+}
