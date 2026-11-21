@@ -29,7 +29,7 @@ async def extract_media(video_path: str, work_dir: str):
     audio_path = os.path.join(work_dir, "audio.wav")
 
     rc, err = await _run("-y", "-i", video_path,
-                         "-vf", "fps=1,scale=380:380",
+                         "-vf", "fps=1",
                          os.path.join(frames_dir, "%04d.png"))
     if rc != 0 or not os.listdir(frames_dir):
         raise RuntimeError(err)
