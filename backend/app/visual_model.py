@@ -2,8 +2,6 @@
 import sys
 from pathlib import Path
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[2]
 VISUAL_DIR = ROOT / "models" / "visual" / "member2_final"
 sys.path.insert(0, str(VISUAL_DIR))
@@ -15,11 +13,8 @@ detector = VisualDeepfakeDetector(VISUAL_DIR / "member2_efficientnet_b4_state_di
 
 
 def _pick_frames(frames_dir: str):
-    paths = sorted(Path(frames_dir).glob("*.png"))
-    if len(paths) <= MAX_FRAMES:
-        return paths
-    idx = np.linspace(0, len(paths) - 1, MAX_FRAMES).round().astype(int)
-    return [paths[i] for i in idx]
+    # training used the first 16 sampled frames (1 fps) of each video
+    return sorted(Path(frames_dir).glob("*.jpg"))[:MAX_FRAMES]
 
 
 def _predict_sync(frames_dir: str) -> float:
