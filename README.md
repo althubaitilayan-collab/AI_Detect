@@ -53,6 +53,9 @@ The backend was developed using **FastAPI and Python** to connect the visual and
 * Implemented error handling for invalid or corrupted video files.
 * Added automatic cleanup of temporary uploaded and extracted files after processing.
 * Configured CORS middleware to allow communication between the backend API and frontend applications.
+* Wrote automated tests (pytest) covering valid uploads, cache hits, the 10 MB limit and invalid files.
+* Containerized the backend with Docker.
+* Set up a GitHub Actions CI/CD pipeline that runs the tests and builds the Docker image on every push.
 
 ### API Endpoint
 
@@ -102,9 +105,14 @@ Access the interactive API documentation at:
 http://127.0.0.1:8000/docs
 ```
 
+**Requirements:** Git LFS (the visual model weights are stored with Git LFS: run `git lfs install` and `git lfs pull`) and FFmpeg available in the system PATH. Use `uvicorn app.main:app --reload --reload-dir app` for faster reloads.
+
+**Docker:** from the repository root run `docker build -t ai-detect-backend .` and then `docker run --rm -p 8000:8000 ai-detect-backend`.
+
+**Tests:** from the `backend` directory run `python -m pytest tests -v`.
+
 ---  
 ## 🚀 How to Run
 1. Navigate to the respective member folders.
 2. Open the `.ipynb` notebooks in Google Colab.
 3. Ensure a T4 GPU runtime is enabled.
-Access the interactive API documentation at:
