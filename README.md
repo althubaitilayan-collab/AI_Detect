@@ -49,7 +49,7 @@ AI-Detector is an intelligent system capable of detecting manipulated or AI-gene
 * **Recall:** 100% (Catches all fake audio samples)
 * **ROC-AUC:** 0.93
 
-## 🔌 Backend API
+## 🔌 Backend API (Member 4)
 
 The backend exposes an endpoint for video analysis.
 
