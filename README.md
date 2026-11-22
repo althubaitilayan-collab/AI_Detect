@@ -4,11 +4,11 @@
 A project report submitted to Qassim University in partial fulfillment of the requirements for the degree of B.Sc. in Computer Science.
 
 ## 👥 Team Members
-* **Yasmen Alateeq** (432205229)
-* **Layan Alotaibi** (432205247)
-* **Ruba Alhedaithi** (432205290)
-* **Maram Alharbi** (431201670)
-* **Jana Alharbi** (431201772)
+* **Yasmen Alateeq** (432205229)-Member4
+* **Layan Alotaibi** (432205247)-Member3
+* **Ruba Alhedaithi** (432205290)-Member2
+* **Maram Alharbi** (431201670)-Member1
+* **Jana Alharbi** (431201772)-Member5
 
 **Supervisor:** Dr. Abdullah Alabdulatif  
 **Academic Year:** 2025/2026 (1447 H)
@@ -24,64 +24,71 @@ AI-Detector is an intelligent system capable of detecting manipulated or AI-gene
 * **Backend:** FastAPI (Python) for asynchronous parallel inference.
 * **Aggregation:** "Highest-Threat-First" logic (If Audio OR Visual > 0.7 → Likely Fake).
 
+---
+
 ## 📁 Repository Structure
 * `member3_audio/`: Contains the audio detection pipeline, including the Colab notebook (`audio.ipynb`), trained weights (`robust_audio_classifier_head.pth`), and integration docs.
 * `AI_Detect.pdf`: The official Phase 1 Project Report.
-
-## 👩‍💻 Team Contributions
-
-### Member 3 – Audio Detection Model
-* Developed the audio detection pipeline using wav2vec 2.0 Base with a 4-Layer MLP Head.
-* Trained and evaluated the audio classification model.
-* Prepared the trained weights and integration documentation.
-
-### Member 4 – Backend Development & API
-* Developed the backend service using **FastAPI (Python)**.
-* Implemented the video analysis API endpoint (`POST /analyze`) to receive video files and return detection results.
-* Integrated the backend analysis workflow with the visual and audio detection outputs.
-* Implemented API response handling for the final verdict and individual visual/audio scores.
-* Added input validation and file-size handling for uploaded videos.
-* Prepared the backend to be used by the frontend through an HTTP API.
 
 ## 📊 Audio Model Performance (Member 3)
 * **Architecture:** wav2vec 2.0 Base + 4-Layer MLP Head
 * **Accuracy:** 82.5% (Optimized for high Recall/Security)
 * **Recall:** 100% (Catches all fake audio samples)
 * **ROC-AUC:** 0.93
+   
+---  
+ ## ⚙️ Backend Development (Member 4)
+The backend was developed using **FastAPI and Python** to connect the visual and audio detection pipelines and provide an API for video analysis.
 
-## 🔌 Backend API (Member 4)
+### Backend Implementation
+* Developed the FastAPI backend service.
+* Implemented the `POST /analyze` endpoint to receive video files and return deepfake detection results.
+* Integrated the visual and audio detection pipelines into the backend.
+* Implemented video frame extraction using OpenCV, sampling up to 16 frames at 1 frame per second and resizing them to 380 × 380 pixels.
+* Implemented audio extraction using FFmpeg and converted the audio to mono, 16 kHz WAV format.
+* Implemented asynchronous parallel execution of visual and audio predictions using `asyncio.gather()`.
+* Implemented the Highest-Threat-First aggregation logic to combine the model scores and generate the final verdict.
+* Implemented SHA-256-based video identification and in-memory caching to avoid repeating analysis for previously processed videos.
+* Added video upload validation with a maximum file size of 10 MB.
+* Implemented error handling for invalid or corrupted video files.
+* Added automatic cleanup of temporary uploaded and extracted files after processing.
+* Configured CORS middleware to allow communication between the backend API and frontend applications.
 
-The backend exposes an endpoint for video analysis.
+### API Endpoint
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/analyze` | Uploads a video and returns its deepfake detection results. |
+| POST | `/analyze` | Receives a video file and returns the deepfake detection results. |
 
-### Request
+**Request:**
 * Content type: `multipart/form-data`
 * Field name: `file`
-* Supported format: MP4
 * Maximum file size: 10 MB
 
-### Response
+**Response:**
 The API returns a JSON response containing:
 
 * `verdict`: Final classification (`Likely Fake`, `Suspicious`, or `Likely Authentic`).
 * `visual_score`: Visual detection score.
-* `audio_score`: Audio detection score. May be `null` if no audio is available.
+* `audio_score`: Audio detection score. Can be `null` if no audio is available.
 * `cached`: Indicates whether the result was retrieved from cache.
 
-### Error Handling
+**Error Handling:**
 * `413`: Uploaded file exceeds the maximum allowed size.
-* `422`: Invalid or unsupported input file.
+* `422`: Invalid or unsupported video file.
 
-## 🚀 How to Run
+### Running the Backend
 
-### 1. Start the Backend
 Navigate to the backend directory:
 
 ```bash
 cd backend
+```
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
 ```
 
 Start the FastAPI server:
@@ -89,20 +96,15 @@ Start the FastAPI server:
 ```bash
 uvicorn app.main:app --reload
 ```
-
-### 2. Access the API Documentation
-Once the server is running, open:
+Access the interactive API documentation at:
 
 ```text
 http://127.0.0.1:8000/docs
 ```
 
-The interactive Swagger documentation allows you to test the API by uploading a video file to the `/analyze` endpoint.
-
-### 3. Frontend Integration
-The frontend can communicate with the backend using the `/analyze` endpoint.
-
-Send a `POST` request with the video file using the multipart field name `file`, then process the returned JSON response to display the detection verdict and scores.
-
-### 4. Model Development
-Navigate to the respective member folders and open the `.ipynb` notebooks in Google Colab. Ensure a T4 GPU runtime is enabled when required.
+---  
+## 🚀 How to Run
+1. Navigate to the respective member folders.
+2. Open the `.ipynb` notebooks in Google Colab.
+3. Ensure a T4 GPU runtime is enabled.
+Access the interactive API documentation at:
