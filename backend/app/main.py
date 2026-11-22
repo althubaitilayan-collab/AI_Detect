@@ -5,6 +5,7 @@ import shutil
 import tempfile
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.audio_model import predict_audio
 from app.media import extract_media
@@ -14,6 +15,7 @@ MAX_SIZE = 10 * 1024 * 1024  # 10 MB
 THIGH, TMID = 0.7, 0.5
 
 app = FastAPI(title="AI Detect")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 cache: dict[str, dict] = {}
 
 
