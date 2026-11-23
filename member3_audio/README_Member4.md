@@ -1,6 +1,10 @@
 
 #  Audio Model Integration Guide (For Member 4)
-
+   > **⚠️ IMPORTANT UPDATE (Nov 23):** 
+   > The audio model was retrained using corrected dataset labels. 
+   > **New Performance:** 97.01% Accuracy | 98.21% Recall | 0.9972 ROC-AUC.
+   > The backend aggregation logic (0.7 / 0.5 thresholds) remains unchanged and is fully compatible with these improved weights.
+> 
 This document provides the exact specifications, code, and logic required to integrate the Audio Modality (`wav2vec 2.0`) into the FastAPI backend. All implementations below strictly adhere to **Algorithm 2** and **FR4** defined in the approved Phase 1 Report (`AI_Detect.pdf`).
 
 ## 📂 1. Repository Navigation & Assets
