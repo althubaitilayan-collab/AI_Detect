@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 import csv
-
+import os 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -10,7 +10,12 @@ sys.path.insert(0, str(VISUAL_DIR))
 
 from member2_visual_inference import VisualDeepfakeDetector
 
-TEST_DIR = Path(r"C:\ai_detector_data_v2\data\frames\test")
+TEST_DIR = Path(
+    os.environ.get(
+        "AI_DETECTOR_TEST_DIR",
+        ROOT / "data" / "frames" / "test"
+    )
+)
 WEIGHTS = VISUAL_DIR / "member2_efficientnet_b4_state_dict.pth"
 OUTPUT_CSV = ROOT / "backend" / "visual_test_results.csv"
 MAX_FRAMES = 16
