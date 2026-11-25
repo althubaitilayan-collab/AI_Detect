@@ -76,7 +76,7 @@ The backend is then available at:
 
 You can test the endpoint immediately from the documentation page: open `POST /analyze`, click **Try it out**, choose a short video and click **Execute**.
 
-**Docker (alternative):** from the repository root run `docker build -t ai-detect-backend .` and then `docker run --rm -p 8000:8000 ai-detect-backend`. The image is built successfully by the CI pipeline, but it has not yet been run locally by Member 4; report any problem.
+**Docker (alternative):** from the repository root run `docker build -t ai-detect-backend .` and then `docker run --rm -p 8000:8000 ai-detect-backend`. The image is built successfully by the CI pipeline, and was also run locally by Member 4; report any problem.
 
 ## 3. API Endpoint
 
