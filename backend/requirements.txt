@@ -1,0 +1,13 @@
+﻿fastapi
+uvicorn
+python-multipart
+torch
+torchvision
+timm
+pillow
+transformers
+librosa
+numpy
+pytest
+httpx
+opencv-python-headless

@@ -1,0 +1,8 @@
+﻿venv/
+**/venv/
+__pycache__/
+*.pyc
+test_files/
+.env
+backend/test_results.csv
+backend/*.csv
