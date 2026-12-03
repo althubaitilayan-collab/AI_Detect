@@ -6,3 +6,11 @@ test_files/
 .env
 backend/test_results.csv
 backend/*.csv
+
+# Member 1 data (never commit datasets — share them on Google Drive)
+/raw/
+/data/
+/data_v2/
+/data_v2_trial/
+/extra_audio/
+/*.zip
