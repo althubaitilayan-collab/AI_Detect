@@ -1,0 +1,90 @@
+{
+  "model": "timm efficientnet_b4 num_classes=1",
+  "checkpoint": "C:\\Users\\robaa\\Desktop\\AI-Detector-V2\\outputs\\member2_v2_facecrop_stage2\\efficientnet_b4_v2_facecrop_best.pth",
+  "checkpoint_epoch_in_stage2": 4,
+  "checkpoint_val_video_accuracy": 0.8463901689708141,
+  "fixed_threshold": 0.5,
+  "video_aggregation": "mean frame sigmoid probability",
+  "preprocessing": {
+    "size": [
+      380,
+      380
+    ],
+    "rgb": true,
+    "face_crop": true,
+    "frame_sampling": "spread (already saved frames)",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "warning": "This test pool was reused from V1; do not describe as pristine independent external test.",
+  "frame_level": {
+    "n": 3830,
+    "accuracy": 0.7673629242819844,
+    "precision": 0.8525951557093425,
+    "recall": 0.6450261780104712,
+    "f1": 0.7344262295081967,
+    "auc": 0.8066471695026178,
+    "tn": 1707,
+    "fp": 213,
+    "fn": 678,
+    "tp": 1232
+  },
+  "video_level": {
+    "n": 240,
+    "accuracy": 0.8,
+    "precision": 0.9090909090909091,
+    "recall": 0.6666666666666666,
+    "f1": 0.7692307692307693,
+    "auc": 0.8210416666666666,
+    "tn": 112,
+    "fp": 8,
+    "fn": 40,
+    "tp": 80
+  },
+  "video_by_dataset": {
+    "CelebDF": {
+      "n": 79,
+      "accuracy": 0.8987341772151899,
+      "precision": 0.8974358974358975,
+      "recall": 0.8974358974358975,
+      "f1": 0.8974358974358975,
+      "auc": 0.95,
+      "tn": 36,
+      "fp": 4,
+      "fn": 4,
+      "tp": 35
+    },
+    "FaceForensics": {
+      "n": 78,
+      "accuracy": 0.5256410256410257,
+      "precision": 0.7142857142857143,
+      "recall": 0.125,
+      "f1": 0.2127659574468085,
+      "auc": 0.6875000000000001,
+      "tn": 36,
+      "fp": 2,
+      "fn": 35,
+      "tp": 5
+    },
+    "FakeAVCeleb": {
+      "n": 83,
+      "accuracy": 0.963855421686747,
+      "precision": 0.9523809523809523,
+      "recall": 0.975609756097561,
+      "f1": 0.963855421686747,
+      "auc": 0.9761904761904762,
+      "tn": 40,
+      "fp": 2,
+      "fn": 1,
+      "tp": 40
+    }
+  }
+}
