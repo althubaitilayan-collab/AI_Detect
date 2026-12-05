@@ -22,7 +22,9 @@ head = nn.Sequential(
     nn.Linear(256, 64), nn.ReLU(), nn.Dropout(0.3),
     nn.Linear(64, 1), nn.Sigmoid(),
 )
-head.load_state_dict(torch.load(HEAD_PATH, map_location=device))
+state = torch.load(HEAD_PATH, map_location=device)
+state = {k[4:] if k.startswith('net.') else k: v for k, v in state.items()}
+head.load_state_dict(state)
 head.to(device).eval()
 
 
