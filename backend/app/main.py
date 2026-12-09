@@ -1,6 +1,7 @@
 ﻿
 import asyncio
 import hashlib
+import math
 import os
 import shutil
 import tempfile
@@ -10,10 +11,17 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.audio_model import predict_audio
 from app.media import extract_media
-from app.visual_model import predict_visual
+from app.visual_model_v2 import predict_visual_v2
 
-MAX_SIZE = 10 * 1024 * 1024  # 10 MB
-THIGH, TMID = 0.7, 0.5
+
+MAX_SIZE = 10 * 1024 * 1024
+
+# Separate thresholds for each model
+VISUAL_THRESHOLD = 0.5
+
+# V4 audio thresholds
+AUDIO_THIGH = 0.769
+AUDIO_TMID = 0.364
 
 app = FastAPI(title="AI Detect")
 
@@ -27,16 +35,38 @@ app.add_middleware(
 cache: dict[str, dict] = {}
 
 
-def determine_verdict(visual, audio) -> str:
-    scores = [s for s in (visual, audio) if s is not None]
+def valid_score(value):
+    return (
+        isinstance(value, (int, float))
+        and math.isfinite(value)
+        and 0.0 <= value <= 1.0
+    )
 
-    if not scores:
+
+def determine_verdict(visual, audio):
+    available = []
+
+    if visual is not None:
+        if not valid_score(visual):
+            raise ValueError("Invalid visual score")
+        available.append(
+            ("visual", visual, VISUAL_THRESHOLD, VISUAL_THRESHOLD)
+        )
+
+    if audio is not None:
+        if not valid_score(audio):
+            raise ValueError("Invalid audio score")
+        available.append(
+            ("audio", audio, AUDIO_THIGH, AUDIO_TMID)
+        )
+
+    if not available:
         raise ValueError("No valid prediction scores")
 
-    if any(s >= THIGH for s in scores):
+    if any(score >= high for _, score, high, _ in available):
         return "Likely Fake"
 
-    if any(s >= TMID for s in scores):
+    if any(score >= mid for _, score, _, mid in available):
         return "Suspicious"
 
     return "Likely Authentic"
@@ -51,7 +81,6 @@ async def analyze(file: UploadFile = File(...)):
         sha = hashlib.sha256()
         size = 0
 
-        # Save upload and enforce the 10 MB limit
         with open(path, "wb") as f:
             while chunk := await file.read(1024 * 1024):
                 size += len(chunk)
@@ -67,57 +96,81 @@ async def analyze(file: UploadFile = File(...)):
 
         key = sha.hexdigest()
 
-        # Return cached result when available
         if key in cache:
             return {**cache[key], "cached": True}
 
-        # Extract video frames and audio
+        #  Extract media, then run V2 visual and V4 audio concurrently.
         try:
-            frames_dir, audio_path = await extract_media(path, work_dir)
+            frames_dir, audio_path = await extract_media(
+                path, work_dir
+            )
         except RuntimeError as e:
             raise HTTPException(
                 status_code=422,
                 detail=f"Invalid or corrupted video file: {e}",
             )
 
-        # Run both models concurrently and isolate failures
         visual_result, audio_result = await asyncio.gather(
-            predict_visual(frames_dir),
+            predict_visual_v2(path),
             predict_audio(audio_path),
             return_exceptions=True,
         )
 
-        visual_failed = isinstance(visual_result, Exception)
-        audio_failed = isinstance(audio_result, Exception)
-
-        visual_score = None if visual_failed else visual_result
-        audio_score = None if audio_failed else audio_result
-
-        # Collect warnings for unavailable modalities
         warnings = []
 
-        if visual_failed:
+        # V2 returns a dictionary, not a numeric score.
+        if isinstance(visual_result, Exception):
             visual_score = None
             warnings.append("Visual analysis failed.")
 
-        if audio_failed:
+        elif isinstance(visual_result, dict):
+            visual_score = visual_result.get("fake_probability")
+
+            if not valid_score(visual_score):
+                visual_score = None
+                warnings.append(
+                    "Visual analysis returned no usable score."
+                )
+
+        else:
+            visual_score = None
+            warnings.append(
+                "Visual analysis returned an invalid response."
+            )
+        if isinstance(audio_result, Exception):
             audio_score = None
             warnings.append("Audio analysis failed.")
-        elif audio_score is None:
-            warnings.append("Audio analysis was unavailable or no usable audio was found.")
+        else:
+            audio_score = audio_result
 
-        if visual_score is None and not visual_failed:
-            warnings.append("Visual analysis returned no usable result.")
+            if audio_score is None:
+                warnings.append(
+                    "Audio analysis was unavailable or no usable audio was found."
+                )
+            elif not valid_score(audio_score):
+                audio_score = None
+                warnings.append(
+                    "Audio analysis returned an invalid score."
+                )
 
-        # Never classify a video when both modalities are unavailable
         if visual_score is None and audio_score is None:
             raise HTTPException(
                 status_code=503,
-                detail="Both visual and audio analysis failed or were unavailable.",
+                detail=(
+                    "Both visual and audio analysis failed "
+                    "or were unavailable."
+                ),
             )
 
+        try:
+            verdict = determine_verdict(
+                visual_score, audio_score
+            )
+        except ValueError as e:
+            raise HTTPException(status_code=503, detail=str(e))
+
         result = {
-            "verdict": determine_verdict(visual_score, audio_score),
+            "verdict": verdict,
             "visual_score": visual_score,
             "audio_score": audio_score,
         }
@@ -126,7 +179,10 @@ async def analyze(file: UploadFile = File(...)):
             result["analysis_warnings"] = warnings
 
         # Cache only when neither model raised an exception
-        if not visual_failed and not audio_failed:
+        if (
+            not isinstance(visual_result, Exception)
+            and not isinstance(audio_result, Exception)
+        ):
             cache[key] = result
 
         return {**result, "cached": False}
@@ -135,5 +191,4 @@ async def analyze(file: UploadFile = File(...)):
         try:
             await file.close()
         finally:
-            # Always remove temporary files
             shutil.rmtree(work_dir, ignore_errors=True)

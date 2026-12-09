@@ -32,6 +32,9 @@ jobs:
 
       - name: Run tests
         working-directory: backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/backend
+          AI_AUDIO_VERSION: v4
         run: python -m pytest tests -v
 
   docker:
@@ -41,5 +44,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
+
       - name: Build image
         run: docker build -t ai-detect-backend .
