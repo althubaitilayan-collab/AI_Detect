@@ -30,6 +30,26 @@ AI-Detector is an intelligent system capable of detecting manipulated or AI-gene
 * `member3_audio/`: Contains the audio detection pipeline, including the Colab notebook (`audio.ipynb`), trained weights (`robust_audio_classifier_head.pth`), and integration docs.
 * `AI_Detect.pdf`: The official Phase 1 Project Report.
 
+## 🗂️ Data Pipeline (Member 1)
+Code: `data_pipeline/`. Sources: FaceForensics++ (c23), Celeb-DF v2, FakeAVCeleb v1.2.
+
+**v1 (delivered):** balanced sample of 1,200 videos (600 real / 600 fake); 80/20 split **grouped by identity**
+(no person in both train and test); frames 380×380 (1 fps, first 16 frames); audio mono 16 kHz;
+separate labels per modality (`video_label`, `audio_label`); augmentation on the training split only.
+
+**v2 (better accuracy on real-world videos):** the v1 test split (240 videos) is kept unchanged for a fair v1 vs v2 comparison; all new data goes to training or to a separate real-world test split (`wild_test`).
+
+| Tool | What it does |
+|---|---|
+| `python -m data_pipeline.build_frames_v2` | 16 frames spread over the **whole** video + **face crop** (YuNet detector, bundled) → `data_v2/`. Same split as v1, resumable, writes `stats_v2.json` and `preview_v2.jpg` |
+| `python -m data_pipeline.add_videos` | **more and more varied training videos**: unused videos from the same datasets (no test identity), new real-world datasets (WildDeepfake, DFDC, any real/fake folders), **social-media re-encoded copies** (YouTube / X / WhatsApp / TikTok profiles, train only) and AI-generated videos (separate `data_aigen/`). 20 % of every new dataset is held out by group as `wild_test` |
+| `python -m data_pipeline.prepare_extra_audio` | extra real/fake speech for Member 3 (In-the-Wild, Fake-or-Real, MLAAD, unused FakeAVCeleb voices, MUSAN noise) → 16 kHz mono WAV in `train/` and `wild_test/`, plus social-media codec copies (Opus, AAC, MP3, telephone) of training clips |
+| `python -m data_pipeline.verify_member1_v2` | PASS/FAIL checks: balance, no identity leakage (train/test and train/wild_test), v1 test split unchanged, social copies only in train, 380×380, face-detection rate, audio format |
+| `data_pipeline/copy_manifest_videos.py` | copies only the videos used by the dataset to a USB drive / new computer |
+
+Install: `pip install -r data_pipeline/requirements.txt`. Step-by-step guide (Arabic): `docs/MEMBER1_V2_AR.md`.
+The YuNet model (`data_pipeline/assets/`, 230 KB) is from OpenCV Zoo, MIT licence.
+
 ## 📊 Audio Model Performance (Member 3)
 * **Architecture:** wav2vec 2.0 Base + 4-Layer MLP Head
 * **Accuracy:** 82.5% (Optimized for high Recall/Security)

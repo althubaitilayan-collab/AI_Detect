@@ -1,0 +1,9 @@
+# Member 1 data pipeline (v2 tools) — Python 3.9–3.12
+#   pip install -r data_pipeline/requirements.txt
+opencv-python-headless>=4.8   # 4.8+ has the YuNet face detector; headless = same package the backend uses
+numpy>=1.23
+pandas>=1.5
+Pillow>=9.0
+librosa>=0.10           # extra audio: load + resample to 16 kHz
+soundfile>=0.12
+imageio-ffmpeg>=0.4      # ffmpeg for audio + social-media copies (if ffmpeg is not installed)
