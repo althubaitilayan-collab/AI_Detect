@@ -1,0 +1,14 @@
+# data and caches (too large for GitHub: 100 MB file limit)
+*.zip
+*.npy
+*.wav
+data/
+extra_audio/
+emb_cache/
+# python / notebooks
+__pycache__/
+.ipynb_checkpoints/
+# secrets - never commit
+*.env
+.env
+*token*
