@@ -87,6 +87,64 @@ separate labels per modality (`video_label`, `audio_label`); augmentation on the
 Install: `pip install -r data_pipeline/requirements.txt`. Step-by-step guide (Arabic): `docs/MEMBER1_V2_AR.md`.
 The YuNet model (`data_pipeline/assets/`, 230 KB) is from OpenCV Zoo, MIT licence.
 
+👁️ Visual Deepfake Detection (Member 2)
+
+The visual detection module was developed using EfficientNet-B4 with PyTorch and timm to identify facial manipulation artifacts in video frames.
+
+Model Implementation
+
+* Architecture: EfficientNet-B4, initialized from a previously trained ImageNet-based checkpoint.
+* Input: RGB face-cropped images resized to 380 × 380 pixels.
+* Dataset: FaceForensics++, Celeb-DF v2, and FakeAVCeleb.
+* V2 Improvements: Face-cropped frames, expanded training data, and social-media compression variants.
+* Training: Fine-tuning with AdamW and Binary Cross-Entropy loss.
+* Preprocessing: ImageNet normalization using the model’s configuration.
+* Data Augmentation: Horizontal flipping, color jitter, JPEG compression, and Gaussian blur.
+* Frame Sampling: Up to 16 frames distributed across the entire video.
+* Video Prediction: Mean of frame-level sigmoid probabilities, using a classification threshold of 0.5.
+
+Visual Model Performance (V2)
+
+The model was evaluated on 240 test videos containing 3,830 face-cropped frames.
+
+Metric	V1	V2
+Accuracy	76.25%	80.00%
+Recall	61.67%	66.67%
+F1-Score	72.20%	76.92%
+ROC-AUC	85.02%	82.10%
+
+V2 Precision: 90.91%
+
+V2 Confusion Matrix: TP = 80, FP = 8, FN = 40, TN = 112.
+
+Dataset-Level Test Accuracy
+
+Dataset	Accuracy
+Celeb-DF v2	89.87%
+FakeAVCeleb	96.39%
+FaceForensics++	52.56%
+
+Challenges and Improvements
+
+The main challenge was detecting manipulated videos from FaceForensics++, particularly Face2Face and NeuralTextures.
+
+Several experiments were conducted, including face-crop inspection, FaceForensics-focused fine-tuning, category-balanced training, and a specialist-model ensemble.
+
+Although some experiments improved validation performance, the improvements were insufficient to replace the selected V2 model. Therefore, the original V2 checkpoint was retained for integration.
+
+Model Files
+
+GitHub branch: member2-visual-model
+
+Model directory: models/visual/member2_v2_facecrop/
+
+* efficientnet_weights_v2.pth — trained model weights.
+* README.md — model documentation.
+* test_metrics.json — test evaluation results.
+* test_video_predictions.csv — video-level predictions.
+
+The visual model outputs a Fake Probability score between 0 and 1, which is passed to the backend for multimodal aggregation with the audio detection results.
+
 ## 📊 Audio Model Performance (Member 3)
 * **Architecture:** wav2vec 2.0 Base + 4-Layer MLP Head
 * **Accuracy:** 82.5% (Optimized for high Recall/Security)
