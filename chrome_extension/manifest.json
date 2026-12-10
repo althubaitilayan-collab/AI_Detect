@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "AI-Detect: Deepfake Video Checker",
+  "short_name": "AI-Detect",
+  "version": "2.1.0",
+  "description": "One click to check whether the video you are watching has a manipulated face or voice (EfficientNet-B4 + wav2vec 2.0).",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI-Detect: analyze this video",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "minimum_chrome_version": "100"
+}

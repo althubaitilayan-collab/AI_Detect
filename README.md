@@ -26,6 +26,43 @@ AI-Detector is an intelligent system capable of detecting manipulated or AI-gene
 
 ---
 
+## 💻 Run AI-Detect on your computer (Windows)
+
+**You need:** Windows 10/11, Google Chrome, about 5 GB of free disk space, internet for the first setup,
+and a GitHub account that has access to this private repository.
+
+**1. Get the setup script.** On this page click **Code → Download ZIP**, extract it, and open the
+`scripts` folder. (Or, if you use Git: `git clone https://github.com/althubaitilayan-collab/AI_Detect.git`.)
+
+**2. Double-click `scripts\SETUP_AI_DETECT.bat`** (one time, 15–30 minutes). It:
+- installs Python 3.12, Git, Git LFS and FFmpeg if they are missing (click **Yes** if Windows asks);
+- downloads the project **with the model weights** to `C:\Users\<you>\AI_Detect`
+  (a GitHub sign-in window opens the first time: sign in with your account);
+- installs the Python packages, creates a Desktop shortcut **AI-Detect backend** and starts the backend.
+
+If Windows shows "Windows protected your PC", click **More info → Run anyway**.
+Wait until the backend window shows `Application startup complete`. Keep that window open (you can minimise it).
+
+**3. Add the extension to Chrome.** Open `chrome://extensions` → turn on **Developer mode** →
+**Load unpacked** → choose `C:\Users\<you>\AI_Detect\chrome_extension` (or the `chrome_extension` folder of your own clone). Pin AI-Detect (puzzle icon 🧩 → 📌).
+
+**4. Use it.** Open a page with a video → click the AI-Detect icon → **Analyze**. The popup shows **online**
+when the backend is running.
+
+**Every day:** double-click **AI-Detect backend** on the Desktop and wait for `Application startup complete`.
+To start it automatically when you sign in to Windows, double-click `scripts\AUTOSTART_ON.bat` once
+(`AUTOSTART_OFF.bat` turns it off). The backend uses about 2–3 GB of RAM while it runs.
+
+| Problem | Fix |
+|---|---|
+| The popup says **offline** | Start **AI-Detect backend** and wait for `Application startup complete`, then close and reopen the popup |
+| The setup window stops with an error | Close it and run `SETUP_AI_DETECT.bat` again (finished steps are skipped). Send a screenshot to Member 5 if it repeats |
+| "Python/Git not found" right after it was installed | Close the window and run the setup again (Windows needs a new window to see new programs) |
+| Weights still small / "Git LFS pointer" | Run the setup again; it repeats `git lfs pull` |
+
+The backend runs only on your own computer (`http://localhost:8000`); videos are deleted right after analysis.
+
+---  
 ## 📁 Repository Structure
 * `member3_audio/`: Contains the audio detection pipeline, including the Colab notebook (`audio.ipynb`), trained weights (`robust_audio_classifier_head.pth`), and integration docs.
 * `AI_Detect.pdf`: The official Phase 1 Project Report.
@@ -130,6 +167,33 @@ http://127.0.0.1:8000/docs
 **Docker:** from the repository root run `docker build -t ai-detect-backend .` and then `docker run --rm -p 8000:8000 ai-detect-backend`.
 
 **Tests:** from the `backend` directory run `python -m pytest tests -v`.
+
+## 🖥️ Frontend, Integration & QA (Member 5)
+
+**Main UI: Chrome extension** (`chrome_extension/`, Manifest V3, HTML / CSS / vanilla JavaScript, Chrome 100+).
+On any page with a video the user clicks the AI-Detect icon → **Analyze**. The extension sends the
+exact file when it is a direct video ≤ 10 MB, otherwise it records 10 seconds of the playing video
+(picture + sound) from the current position. The popup shows the colour-coded verdict (FR5),
+separate Face and Voice gauges with Low / Medium / High levels using the backend's per-model
+thresholds (FR6; visual 0.5, audio 0.364 / 0.769), a plain-language explanation with advice
+(§3.3.2), and a badge on the icon. Install: `chrome://extensions` → Developer mode → **Load unpacked** → `chrome_extension`.
+
+**Second UI: Streamlit** (`frontend/app.py`): upload a file → same API → verdict and both scores.
+
+**Run the backend locally** with the same settings as the Dockerfile and CI:
+
+```powershell
+$env:AI_AUDIO_VERSION = "v4"; $env:PYTHONPATH = "$PWD;$PWD\backend"   # from the repository root
+cd backend
+python -m uvicorn app.main:app --port 8000
+```
+
+**QA:** `frontend/tests/` — 16 client tests + 8 end-to-end tests against the running backend
+(valid video, cache hit, > 10 MB, corrupt file, no audio, backend offline, response time); they also run in CI.
+`scripts/run_full_check.ps1 -TestVideos <test_videos_240>` runs everything and the full-system evaluation
+(`frontend/tools/evaluate_system.py`: accuracy, precision, recall, F1, ROC-AUC, latency).
+`scripts/start_demo.ps1 -DemoVideos <demo_videos>` prepares the demo (`docs/DEMO_SCRIPT.md`).
+Requirements mapping: `docs/REQUIREMENTS_TRACEABILITY.md`. Arabic step-by-step: `docs/MEMBER5_GUIDE_AR.md`.
 
 ---  
 ## 🚀 How to Run

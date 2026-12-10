@@ -1,0 +1,5 @@
+file,label,type,source
+real_news_001.mp4,real,interview,official channel (date)
+fake_faceswap_001.mp4,fake,face-swap,fact-check article URL
+fake_voice_001.mp4,fake,cloned-voice,fact-check article URL
+fake_aigen_001.mp4,fake,ai-generated,creator states the clip is AI-generated
