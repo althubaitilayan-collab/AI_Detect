@@ -14,3 +14,7 @@ backend/*.csv
 /data_v2_trial/
 /extra_audio/
 /*.zip
+
+# Member 5 evaluation outputs
+/frontend/results/
+/start_backend.bat
