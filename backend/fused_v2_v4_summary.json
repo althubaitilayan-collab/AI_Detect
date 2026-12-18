@@ -1,0 +1,92 @@
+{
+    "TotalVideos": 240,
+    "Successful": 240,
+    "Failed": 0,
+    "VisualGroundTruth": {
+        "Real": 120,
+        "Fake": 120
+    },
+    "FusedGroundTruth": {
+        "Real": 102,
+        "Fake": 138
+    },
+    "VerdictCounts": {
+        "Likely Authentic": 135,
+        "Likely Fake": 105,
+        "Suspicious": 0
+    },
+    "Fused_Strict": {
+        "Accuracy": 0.8125,
+        "Precision": 0.9428571428571428,
+        "Recall": 0.717391304347826,
+        "F1": 0.8148148148148148,
+        "ConfusionMatrix": [
+            [
+                96,
+                6
+            ],
+            [
+                39,
+                99
+            ]
+        ]
+    },
+    "Fused_Screening": {
+        "Accuracy": 0.8125,
+        "Precision": 0.9428571428571428,
+        "Recall": 0.717391304347826,
+        "F1": 0.8148148148148148,
+        "ConfusionMatrix": [
+            [
+                96,
+                6
+            ],
+            [
+                39,
+                99
+            ]
+        ]
+    },
+    "VisualLabels_Strict": {
+        "Accuracy": 0.7375,
+        "Precision": 0.7714285714285715,
+        "Recall": 0.675,
+        "F1": 0.72,
+        "ConfusionMatrix": [
+            [
+                96,
+                24
+            ],
+            [
+                39,
+                81
+            ]
+        ]
+    },
+    "VisualLabels_Screening": {
+        "Accuracy": 0.7375,
+        "Precision": 0.7714285714285715,
+        "Recall": 0.675,
+        "F1": 0.72,
+        "ConfusionMatrix": [
+            [
+                96,
+                24
+            ],
+            [
+                39,
+                81
+            ]
+        ]
+    },
+    "UncachedLatencySeconds": {
+        "Count": 240,
+        "Mean": 6.690722916666667,
+        "Median": 6.5372,
+        "Min": 2.8392,
+        "Max": 20.5381,
+        "P95": 9.669715
+    },
+    "RequestsWithWarnings": 157,
+    "CompleteEvaluation": true
+}
